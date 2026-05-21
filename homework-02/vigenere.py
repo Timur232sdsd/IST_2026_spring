@@ -1,14 +1,30 @@
+from string import ascii_lowercase, ascii_uppercase
+
 def encrypt_vigenere(plaintext: str, keyword: str) -> str:
+    """
+    Encrypts plaintext using a Vigenere cipher.
 
+    >>> encrypt_vigenere("PYTHON", "A")
+    'PYTHON'
+    >>> encrypt_vigenere("python", "a")
+    'python'
+    >>> encrypt_vigenere("ATTACKATDAWN", "LEMON")
+    'LXFOPVEFRNHR'
+    """
     ciphertext = ""
-
-    for i, char in enumerate(plaintext):
-        if char.isalpha():
-            start = ord("A") if char.isupper() else ord("a")
-            shift = ord(keyword[i % len(keyword)].lower()) - ord("a")
-            ciphertext += chr((ord(char) - start + shift) % 26 + start)
+    c = 0
+    alphabet = ascii_lowercase
+    alphabet_upcase = ascii_uppercase
+    n = len(alphabet)
+    for character in plaintext:
+        if character in alphabet:
+            ciphertext += alphabet[(alphabet.index(character) + alphabet.index(keyword.lower()[c])) % n]
+        elif character in alphabet_upcase:
+            ciphertext += alphabet_upcase[(alphabet_upcase.index(character) + alphabet_upcase.index(keyword.upper()[c])) % n]
         else:
-            ciphertext += char
+            ciphertext += character
+        c = (c + 1) % len(keyword)
+        
     return ciphertext
 
 
@@ -24,12 +40,17 @@ def decrypt_vigenere(ciphertext: str, keyword: str) -> str:
     'ATTACKATDAWN'
     """
     plaintext = ""
-    for i, char in enumerate(ciphertext):
-        if char.isalpha():
-            start = ord("A") if char.isupper() else ord("a")
-            shift = ord(keyword[i % len(keyword)].lower()) - ord("a")
-            # Дешифруем (вычитаем сдвиг)
-            plaintext += chr((ord(char) - start - shift) % 26 + start)
+    c = 0
+    alphabet = ascii_lowercase
+    alphabet_upcase = ascii_uppercase
+    n = len(alphabet)
+    for character in ciphertext:
+        if character in alphabet:
+            plaintext += alphabet[(alphabet.index(character) - alphabet.index(keyword.lower()[c])) % n]
+        elif character in alphabet_upcase:
+            plaintext += alphabet_upcase[(alphabet_upcase.index(character) - alphabet_upcase.index(keyword.upper()[c])) % n]
         else:
-            plaintext += char
+            plaintext += character
+        c = (c + 1) % len(keyword)
+
     return plaintext

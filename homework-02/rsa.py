@@ -1,11 +1,11 @@
 import random
 import typing as tp
+from math import floor, ceil
 
 
 def is_prime(n: int) -> bool:
     """
     Tests to see if a number is prime.
-
     >>> is_prime(2)
     True
     >>> is_prime(11)
@@ -13,9 +13,19 @@ def is_prime(n: int) -> bool:
     >>> is_prime(8)
     False
     """
-    if n <= 1:
+    if n < 2:
         return False
-    return all(n % i != 0 for i in range(2, int(n ** 0.5) + 1))
+    if n == 2:
+        return True
+    if n % 2 == 0:
+        return False
+    for i in range(3, floor(n ** 0.5) + 1, 2):
+        if n % i == 0:
+            return False
+    return True
+
+
+
 
 def gcd(a: int, b: int) -> int:
     """
@@ -26,9 +36,25 @@ def gcd(a: int, b: int) -> int:
     >>> gcd(3, 7)
     1
     """
-    while b != 0:
-        a, b = b, a % b
-    return a
+    c,d = sorted([a,b],reverse=True)
+    if d == 0:
+        return c
+    if c % d == 0:
+        return d
+    while d >= 1:
+        c,d = d, c % d
+        if c % d == 0:
+            return d
+    return 0
+
+def extended_gcd(a, b):
+    if b == 0:
+        return a, 1, 0 
+    gcd, x1, y1 = extended_gcd(b, a % b)
+    x = y1
+    y = x1 - (a // b) * y1
+    return gcd, x, y
+
 
 def multiplicative_inverse(e: int, phi: int) -> int:
     """
@@ -38,24 +64,8 @@ def multiplicative_inverse(e: int, phi: int) -> int:
     >>> multiplicative_inverse(7, 40)
     23
     """
-    
-    r0, r1 = e, phi
-    s0, s1 = 1, 0
-    t0, t1 = 0, 1
-    
-    while r1 != 0:
-        q = r0 // r1
-        
-        r0, r1 = r1, r0 - q * r1
-        s0, s1 = s1, s0 - q * s1
-        t0, t1 = t1, t0 - q * t1
-    
-    if r0 != 1:
-        raise ValueError(f"Плохо")
-    
-    inverse = s0 % phi
-    
-    return inverse
+    gcd, x, _ = extended_gcd(e, phi)
+    return x % phi
 
 def generate_keypair(p: int, q: int) -> tp.Tuple[tp.Tuple[int, int], tp.Tuple[int, int]]:
     if not (is_prime(p) and is_prime(q)):
@@ -63,23 +73,27 @@ def generate_keypair(p: int, q: int) -> tp.Tuple[tp.Tuple[int, int], tp.Tuple[in
     elif p == q:
         raise ValueError("p and q cannot be equal")
 
-    n = p * q
-    phi = (p - 1) * (q - 1)  
+    # n = pq
+    n = p*q
+
+    # phi = (p-1)(q-1)
+    phi = (p-1)*(q-1)
+
     # Choose an integer e such that e and phi(n) are coprime
-    e = random.randrange(2, phi)  
+    e = random.randrange(1, phi)
+
     # Use Euclid's Algorithm to verify that e and phi(n) are coprime
     g = gcd(e, phi)
     while g != 1:
-        e = random.randrange(2, phi)  
+        e = random.randrange(1, phi)
         g = gcd(e, phi)
 
     # Use Extended Euclid's Algorithm to generate the private key
     d = multiplicative_inverse(e, phi)
-    
+
     # Return public and private keypair
     # Public key is (e, n) and private key is (d, n)
     return ((e, n), (d, n))
-
 
 
 def encrypt(pk: tp.Tuple[int, int], plaintext: str) -> tp.List[int]:
@@ -87,7 +101,7 @@ def encrypt(pk: tp.Tuple[int, int], plaintext: str) -> tp.List[int]:
     key, n = pk
     # Convert each letter in the plaintext to numbers based on
     # the character using a^b mod m
-    cipher = [pow(ord(char), key, n) for char in plaintext]
+    cipher = [(ord(char) ** key) % n for char in plaintext]
     # Return the array of bytes
     return cipher
 
@@ -96,7 +110,7 @@ def decrypt(pk: tp.Tuple[int, int], ciphertext: tp.List[int]) -> str:
     # Unpack the key into its components
     key, n = pk
     # Generate the plaintext based on the ciphertext and key using a^b mod m
-    plain = [chr(pow(char, key, n)) for char in ciphertext]  
+    plain = [chr((char ** key) % n) for char in ciphertext]
     # Return the array of bytes as a string
     return "".join(plain)
 
@@ -115,3 +129,5 @@ if __name__ == "__main__":
     print("Decrypting message with public key ", public, " . . .")
     print("Your message is:")
     print(decrypt(public, encrypted_msg))
+
+    

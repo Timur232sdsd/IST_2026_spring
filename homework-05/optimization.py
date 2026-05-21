@@ -141,7 +141,6 @@ def gradient_descent(oracle, x_0, tolerance=1e-5, max_iter=10000,
         if display:
             print(f"{it+1}\t{oracle.func(x_k):.6e}\t{np.sqrt(grad_norm_sq):.6e}")
 
-        # Проверка в конце итерации (для max_iter=1)
         if grad_norm_sq <= tolerance * grad_norm0_sq:
             message = 'success'
             break
@@ -173,7 +172,6 @@ def newton(oracle, x_0, tolerance=1e-5, max_iter=100,
 
     message = 'iterations_exceeded'
     for it in range(max_iter):
-        # Проверка в начале итерации
         if grad_norm_sq <= tolerance * grad_norm0_sq:
             message = 'success'
             break

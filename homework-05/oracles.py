@@ -65,8 +65,7 @@ class LogRegL2Oracle(BaseSmoothOracle):
         z = self.matvec_Ax(x)
         p = expit(-self.b * z)
         w = p * (1 - p)
-        H = self.matmat_ATsA(w)  # может быть разреженной или плотной
-        # приводим к плотному массиву, чтобы удобно добавить регуляризацию
+        H = self.matmat_ATsA(w)  
         if issparse(H):
             H = H.toarray()
         H = H / self.m
@@ -76,9 +75,7 @@ class LogRegL2Oracle(BaseSmoothOracle):
 
 
 class LogRegL2OptimizedOracle(LogRegL2Oracle):
-    # Бонусная часть не реализована, оставляем как обычный оракул
     pass
-
 
 def create_log_reg_oracle(A, b, regcoef, oracle_type='usual'):
     def matvec_Ax(x):
