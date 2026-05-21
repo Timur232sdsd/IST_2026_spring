@@ -85,9 +85,7 @@ def create_log_reg_oracle(A, b, regcoef, oracle_type='usual'):
         return A.T.dot(x)
 
     def matmat_ATsA(s):
-        # Вычисляет A.T @ diag(s) @ A
         if issparse(A):
-            # Для разреженных матриц используем dot с диагональной
             return A.T @ (diags(s) @ A)
         else:
             return A.T @ (s[:, None] * A)
